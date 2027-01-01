@@ -186,53 +186,7 @@ Scam_Message_Detector/
 
 ---
 
-## Windows Local Setup & Execution
 
-Open the extracted `Scam_Message_Detector` folder in **VS Code** (or Command Prompt / PowerShell).
-
-### 1. Create and Activate a Virtual Environment (Recommended)
-
-```powershell
-python -m venv venv
-venv\Scripts\activate
-```
-
-### 2. Install Dependencies
-
-```powershell
-pip install -r requirements.txt
-```
-
-### 3. Run the Application
-
-The dataset, trained model (`model/scam_model.pkl`), and TF-IDF vectorizer (`model/tfidf_vectorizer.pkl`) are already included, so you can start immediately:
-
-```powershell
-python app.py
-```
-
-Open your browser at:
-
-```text
-http://127.0.0.1:5000
-```
-
-### 4. (Optional) Configure Environment Variables
-
-Copy `.env.example` to `.env` and set a strong `SECRET_KEY` if desired. Never commit `.env` to GitHub.
-
----
-
-## Dataset Preparation
-
-`dataset/spam.csv` is already included (downloaded from the official **UCI Machine Learning Repository — SMS Spam Collection**).
-
-If you ever need to re-download it manually:
-1. Visit: https://archive.ics.uci.edu/dataset/228/sms+spam+collection
-2. Download and extract `SMSSpamCollection` (tab-separated file with columns `label` and `message`).
-3. Convert it to UTF-8 CSV at `dataset/spam.csv` with header `label,message` (or use Kaggle's `spam.csv` with columns `v1,v2` — `train_model.py` supports both automatically).
-
----
 
 ## Retraining the Model
 
@@ -248,21 +202,6 @@ This overwrites:
 - `model/model_metrics.json`
 - `reports/*` and `static/images/*.png`
 
----
-
-## Deployment Guide (Render)
-
-1. Push the `Scam_Message_Detector` folder contents to a **public GitHub repository** (confirm `.gitignore` excludes `venv/`, `.env`, `__pycache__/`, and `database/*.db`).
-2. Log in to [Render](https://render.com) and click **New → Blueprint** (or **New → Web Service**).
-3. Connect your GitHub repository.
-4. Render automatically detects `render.yaml`, or set manually:
-   - **Build Command:** `pip install -r requirements.txt`
-   - **Start Command:** `gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 60`
-   - **Health Check Path:** `/health`
-   - **Environment Variables:** `SECRET_KEY` (auto-generated), `FLASK_DEBUG=false`
-5. Click **Create Web Service**. Note that free-tier ephemeral filesystems reset SQLite history on restarts/redeploys.
-
----
 
 ## Security, Privacy & Disclaimer
 
