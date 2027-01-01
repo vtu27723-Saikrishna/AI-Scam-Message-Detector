@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+{% block title %}SentinelSMS — AI-Based Scam Message Detection &amp; Risk Analysis{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6 fade-up">
+        <div class="section-eyebrow">
+          <span class="pulse-dot"></span> AI Cybersecurity Defense Engine
+        </div>
+        <h1 class="hero-title mb-3">
+          Detect SMS <span class="text-gradient">Scams &amp; Phishing</span> Before You Click
+        </h1>
+        <p class="lead text-secondary-cyber mb-4">
+          SentinelSMS combines a trained <strong class="text-dark">Logistic Regression + TF-IDF</strong> classifier
+          with a transparent <strong class="text-dark">risk-analysis engine</strong> to identify spam, fake bank alerts,
+          lottery scams, and suspicious links—complete with plain-English explanations and safety advice.
+        </p>
+
+        <div class="d-flex flex-wrap gap-3 mb-4">
+          <a href="{{ url_for('detect') }}" class="btn btn-cyber-primary btn-lg">
+            <i class="bi bi-shield-check"></i> Get Started — Analyze SMS
+          </a>
+          <a href="{{ url_for('dashboard') }}" class="btn btn-cyber-outline btn-lg">
+            <i class="bi bi-bar-chart-line"></i> View Dashboard
+          </a>
+        </div>
+
+        <div class="d-flex flex-wrap gap-4 small text-muted-cyber">
+          <span><i class="bi bi-check-circle-fill text-success me-1"></i>Real Trained ML Model</span>
+          <span><i class="bi bi-lock-fill text-info me-1"></i>OTP &amp; Code Redaction</span>
+          <span><i class="bi bi-link-45deg text-warning me-1"></i>Safe Static URL Check</span>
+        </div>
+      </div>
+
+      <!-- Animated Threat Preview Card -->
+      <div class="col-lg-6 fade-up">
+        <div class="cyber-card hero-preview-panel p-4">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-terminal text-info"></i>
+              <span class="font-mono small text-secondary-cyber">live-threat-preview.sms</span>
+            </div>
+            <span class="status-badge badge-spam"><i class="bi bi-exclamation-octagon"></i> High Risk • 95/100</span>
+          </div>
+
+          <div class="highlighted-box mb-3 font-mono small">
+            <mark class="hl-token hl-urgency">URGENT</mark>: Your <mark class="hl-token hl-financial_impersonation">debit card</mark> is <mark class="hl-token hl-urgency">suspended</mark>. <mark class="hl-token hl-verification">Update KYC</mark> at <mark class="hl-token hl-url">hxxp://secure-bank-verify[.]top/login</mark> <mark class="hl-token hl-urgency">immediately</mark>!
+          </div>
+
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <div class="cyber-card-subtle p-3">
+                <div class="small text-muted-cyber mb-1">ML Model Output</div>
+                <div class="fw-bold text-danger">Spam Classifier Flag</div>
+                <div class="small text-secondary-cyber">TF-IDF + Logistic Regression</div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="cyber-card-subtle p-3">
+                <div class="small text-muted-cyber mb-1">Rule-Based Signals</div>
+                <div class="fw-bold text-warning">Urgency + KYC + Bad TLD</div>
+                <div class="small text-secondary-cyber">URL defanged &amp; never opened</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-3 pt-3 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center small text-muted-cyber">
+            <span><i class="bi bi-cpu text-info me-1"></i>Trained on UCI SMS Spam Collection</span>
+            <span class="font-mono text-info">
+              {% if metrics and metrics.metrics %}
+                F1: {{ (metrics.metrics.f1_score * 100)|round(1) }}%
+              {% else %}
+                Ready
+              {% endif %}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Live Metrics Strip -->
+<section class="py-3">
+  <div class="container">
+    <div class="row g-3">
+      <div class="col-6 col-lg-3">
+        <div class="cyber-card p-3 p-md-4 text-center h-100">
+          <div class="kpi-value text-info">{{ stats.total }}</div>
+          <div class="small text-muted-cyber mt-1">Messages Analyzed</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="cyber-card p-3 p-md-4 text-center h-100">
+          <div class="kpi-value text-success">
+            {% if metrics and metrics.metrics %}{{ (metrics.metrics.accuracy * 100)|round(2) }}%{% else %}—{% endif %}
+          </div>
+          <div class="small text-muted-cyber mt-1">Test Set Accuracy</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="cyber-card p-3 p-md-4 text-center h-100">
+          <div class="kpi-value text-warning">
+            {% if metrics and metrics.metrics %}{{ (metrics.metrics.f1_score * 100)|round(2) }}%{% else %}—{% endif %}
+          </div>
+          <div class="small text-muted-cyber mt-1">Holdout F1-Score</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="cyber-card p-3 p-md-4 text-center h-100">
+          <div class="kpi-value text-primary">
+            {% if metrics and metrics.dataset %}{{ "{:,}".format(metrics.dataset.clean_rows) }}{% else %}—{% endif %}
+          </div>
+          <div class="small text-muted-cyber mt-1">Clean Training SMS</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-eyebrow"><i class="bi bi-diagram-3"></i> Two-Layer Pipeline</div>
+      <h2 class="fw-bold mb-2">How SentinelSMS Works</h2>
+      <p class="text-muted-cyber mx-auto" style="max-width: 640px;">
+        Statistical machine learning and transparent rule-based inspection work side-by-side—and stay clearly separated in every report.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="cyber-card cyber-card-hover p-4 h-100">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <span class="step-badge">1</span>
+            <i class="bi bi-chat-left-text fs-4 text-info"></i>
+          </div>
+          <h5 class="fw-bold mb-2">Paste SMS</h5>
+          <p class="text-muted-cyber small mb-0">
+            Enter any suspicious text message or load a curated test sample. Inputs are validated strictly before processing.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="cyber-card cyber-card-hover p-4 h-100">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <span class="step-badge">2</span>
+            <i class="bi bi-cpu fs-4 text-info"></i>
+          </div>
+          <h5 class="fw-bold mb-2">ML Classification</h5>
+          <p class="text-muted-cyber small mb-0">
+            Text is preprocessed and vectorized using TF-IDF, then scored by the trained Logistic Regression model for Safe vs. Spam probability.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="cyber-card cyber-card-hover p-4 h-100">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <span class="step-badge">3</span>
+            <i class="bi bi-search fs-4 text-info"></i>
+          </div>
+          <h5 class="fw-bold mb-2">Risk Analysis</h5>
+          <p class="text-muted-cyber small mb-0">
+            Rule-based checks highlight urgency words, lottery lures, bank impersonation, phishing URLs (unopened), and OTP context.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="cyber-card cyber-card-hover p-4 h-100">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <span class="step-badge">4</span>
+            <i class="bi bi-file-earmark-check fs-4 text-info"></i>
+          </div>
+          <h5 class="fw-bold mb-2">Actionable Report</h5>
+          <p class="text-muted-cyber small mb-0">
+            Receive a 0–100 risk score, plain-English explanation, safety advice, copyable summary, and downloadable TXT/CSV report.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features Overview -->
+<section class="py-4">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-eyebrow"><i class="bi bi-stars"></i> Competition Features</div>
+      <h2 class="fw-bold mb-2">Built Beyond Basic Spam Detection</h2>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4">
+        <div class="cyber-card cyber-card-hover p-4 h-100">
+          <div class="icon-box mb-3"><i class="bi bi-highlighter"></i></div>
+          <h5 class="fw-bold">Suspicious Keyword Highlighting</h5>
+          <p class="text-muted-cyber small mb-0">
+            Highlights urgency, lottery, reward, credential, and bank-alert triggers directly inside the message using XSS-safe rendering.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="cyber-card cyber-card-hover p-4 h-100">
+          <div class="icon-box icon-box-red mb-3"><i class="bi bi-shield-slash"></i></div>
+          <h5 class="fw-bold">Safe Phishing Link Inspection</h5>
+          <p class="text-muted-cyber small mb-0">
+            Defangs URLs (<code class="text-info">hxxp://</code>), flags URL shorteners, raw IP links, risky TLDs, and phishing words without opening them.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="cyber-card cyber-card-hover p-4 h-100">
+          <div class="icon-box icon-box-amber mb-3"><i class="bi bi-key"></i></div>
+          <h5 class="fw-bold">Context-Aware OTP Handling</h5>
+          <p class="text-muted-cyber small mb-0">
+            Distinguishes protective OTP alerts (<em>"do not share"</em>) from OTP-theft attempts so legitimate bank notices aren't blindly flagged.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="cyber-card cyber-card-hover p-4 h-100">
+          <div class="icon-box icon-box-green mb-3"><i class="bi bi-graph-up-arrow"></i></div>
+          <h5 class="fw-bold">Analytics Dashboard</h5>
+          <p class="text-muted-cyber small mb-0">
+            Track total scans, safe vs. suspicious ratios, risk trends, top threat categories, and real ML evaluation charts in one view.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="cyber-card cyber-card-hover p-4 h-100">
+          <div class="icon-box mb-3"><i class="bi bi-incognito"></i></div>
+          <h5 class="fw-bold">Privacy-First History</h5>
+          <p class="text-muted-cyber small mb-0">
+            SQLite history automatically redacts OTP codes, PINs, emails, and long numeric sequences before storing—with delete &amp; clear controls.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="cyber-card cyber-card-hover p-4 h-100">
+          <div class="icon-box mb-3"><i class="bi bi-download"></i></div>
+          <h5 class="fw-bold">Copy &amp; Export Reports</h5>
+          <p class="text-muted-cyber small mb-0">
+            One-click clipboard copy plus TXT and CSV downloads with spreadsheet formula-injection protection built in.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="py-5">
+  <div class="container">
+    <div class="cyber-card p-4 p-md-5 text-center" style="border-color: rgba(0, 212, 255, 0.35);">
+      <h2 class="fw-bold mb-2">Ready to Inspect a Suspicious Message?</h2>
+      <p class="text-secondary-cyber mb-4 mx-auto" style="max-width: 580px;">
+        Test our curated bank alert, lottery scam, phishing link, and OTP examples—or paste any SMS of your own.
+      </p>
+      <a href="{{ url_for('detect') }}" class="btn btn-cyber-primary btn-lg">
+        <i class="bi bi-radar"></i> Launch Scam Detector
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found — SentinelSMS{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="cyber-card p-5 text-center mx-auto" style="max-width: 560px;">
+      <div class="display-3 fw-bold font-mono text-info mb-2">404</div>
+      <h3 class="fw-bold mb-2">Page Not Found</h3>
+      <p class="text-secondary-cyber small mb-4">
+        The requested route does not exist on this SentinelSMS server.
+      </p>
+      <div class="d-flex justify-content-center gap-2">
+        <a href="{{ url_for('index') }}" class="btn btn-cyber-primary">Back to Home</a>
+        <a href="{{ url_for('detect') }}" class="btn btn-cyber-outline">Analyze SMS</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

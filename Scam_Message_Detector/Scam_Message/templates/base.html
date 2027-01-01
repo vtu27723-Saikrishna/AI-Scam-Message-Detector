@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}SentinelSMS — AI Scam Message Detection &amp; Risk Analysis{% endblock %}</title>
+  <meta name="description" content="AI-powered SMS scam, phishing, fake bank alert, and lottery spam detection with risk scoring, URL inspection, and explainable ML predictions." />
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/logo.svg') }}" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+
+  <!-- Bootstrap 5 & Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+
+  <!-- Custom Cybersecurity Theme -->
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet" />
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar navbar-expand-lg cyber-navbar sticky-top">
+    <div class="container">
+      <a class="brand-mark" href="{{ url_for('index') }}">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="SentinelSMS Logo" />
+        <span>Sentinel<span class="brand-accent">SMS</span></span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
+              aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+        <i class="bi bi-list fs-4"></i>
+      </button>
+
+      <div class="collapse navbar-collapse" id="mainNavbar">
+        <ul class="navbar-nav mx-auto my-2 my-lg-0 gap-1">
+          <li class="nav-item">
+            <a class="nav-link {% if active_page == 'home' %}active{% endif %}" href="{{ url_for('index') }}">
+              <i class="bi bi-house-door"></i> Home
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if active_page == 'detect' %}active{% endif %}" href="{{ url_for('detect') }}">
+              <i class="bi bi-shield-exclamation"></i> Detect Scam
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if active_page == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}">
+              <i class="bi bi-bar-chart-line"></i> Dashboard
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if active_page == 'history' %}active{% endif %}" href="{{ url_for('history') }}">
+              <i class="bi bi-clock-history"></i> History
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if active_page == 'about' %}active{% endif %}" href="{{ url_for('about') }}">
+              <i class="bi bi-info-circle"></i> About
+            </a>
+          </li>
+        </ul>
+
+        <div class="d-flex">
+          <a href="{{ url_for('detect') }}" class="btn btn-cyber-primary btn-sm px-3 py-2">
+            <i class="bi bi-radar"></i> Scan SMS
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="cyber-footer mt-5">
+    <div class="container">
+      <div class="row g-4 align-items-center">
+        <div class="col-md-5">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="SentinelSMS" width="26" height="26" />
+            <span class="fw-bold text-dark">Sentinel<span class="brand-accent">SMS</span></span>
+          </div>
+          <p class="mb-0 small">
+            AI-based SMS scam detection &amp; risk analysis combining Logistic Regression (TF-IDF) with
+            transparent phishing heuristics and privacy-first local storage.
+          </p>
+        </div>
+        <div class="col-md-4">
+          <div class="d-flex flex-wrap gap-3 small">
+            <a class="text-decoration-none text-secondary-cyber" href="{{ url_for('index') }}">Home</a>
+            <a class="text-decoration-none text-secondary-cyber" href="{{ url_for('detect') }}">Detect</a>
+            <a class="text-decoration-none text-secondary-cyber" href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a class="text-decoration-none text-secondary-cyber" href="{{ url_for('history') }}">History</a>
+            <a class="text-decoration-none text-secondary-cyber" href="{{ url_for('about') }}">About</a>
+          </div>
+        </div>
+        <div class="col-md-3 text-md-end small">
+          <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-3 py-2">
+            <i class="bi bi-cpu me-1"></i> Scikit-learn + Flask
+          </span>
+        </div>
+      </div>
+      <hr class="border-secondary border-opacity-25 my-3" />
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small">
+        <span><i class="bi bi-exclamation-triangle text-warning me-1"></i>Disclaimer: Predictions are advisory estimates and cannot guarantee a message is 100% safe.</span>
+        <span>Links are never opened automatically.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  {% block scripts_extra %}{% endblock %}
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

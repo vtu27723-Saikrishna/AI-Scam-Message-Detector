@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}About Project — SentinelSMS{% endblock %}
+
+{% block content %}
+<section class="py-4 py-md-5">
+  <div class="container">
+    <div class="mb-4 fade-up">
+      <div class="section-eyebrow"><i class="bi bi-info-circle"></i> Project Documentation</div>
+      <h1 class="fw-bold mb-2">About <span class="text-gradient">SentinelSMS</span></h1>
+      <p class="lead text-secondary-cyber mb-0" style="max-width: 760px;">
+        An AI-based SMS scam detection and risk analysis web application combining supervised machine learning with
+        transparent phishing heuristics to help users evaluate suspicious text messages safely.
+      </p>
+    </div>
+
+    <!-- Problem & Proposed Solution -->
+    <div class="row g-4 mb-4">
+      <div class="col-lg-6">
+        <div class="cyber-card p-4 h-100">
+          <div class="icon-box icon-box-red mb-3"><i class="bi bi-exclamation-diamond"></i></div>
+          <h4 class="fw-bold mb-2">Problem Statement</h4>
+          <p class="text-secondary-cyber small mb-0">
+            Smishing (SMS phishing), fake bank-block alerts, lottery scams, and malicious shortened links continue to
+            target everyday mobile users. Traditional spam filters often act as black boxes that give a binary label
+            without explaining <em>why</em> a message looks risky—or worse, blindly flag legitimate OTP warnings as spam.
+          </p>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="cyber-card p-4 h-100">
+          <div class="icon-box icon-box-green mb-3"><i class="bi bi-lightbulb"></i></div>
+          <h4 class="fw-bold mb-2">Proposed Solution</h4>
+          <p class="text-secondary-cyber small mb-0">
+            SentinelSMS pairs a genuinely trained <strong>TF-IDF + Logistic Regression</strong> model with a separate,
+            explainable <strong>rule-based risk engine</strong>. Every scan outputs a 0–100 risk score, highlights
+            suspicious terms safely, defangs and inspects URLs without opening them, applies context-aware OTP logic,
+            and offers clear safety advice with downloadable reports.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Technology Stack -->
+    <div class="cyber-card p-4 mb-4">
+      <h4 class="fw-bold mb-3"><i class="bi bi-layers text-info me-2"></i>Technology Stack</h4>
+      <div class="row g-3">
+        <div class="col-md-3 col-6">
+          <div class="cyber-card-subtle p-3 h-100">
+            <div class="small text-info fw-bold mb-1">Frontend</div>
+            <div class="small text-secondary-cyber">HTML5, CSS3, JavaScript (ES6), Bootstrap 5, Chart.js, Bootstrap Icons</div>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="cyber-card-subtle p-3 h-100">
+            <div class="small text-info fw-bold mb-1">Backend</div>
+            <div class="small text-secondary-cyber">Python 3, Flask, Gunicorn (production WSGI), python-dotenv</div>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="cyber-card-subtle p-3 h-100">
+            <div class="small text-info fw-bold mb-1">Machine Learning</div>
+            <div class="small text-secondary-cyber">Scikit-learn, TF-IDF Vectorizer, Logistic Regression, Joblib</div>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="cyber-card-subtle p-3 h-100">
+            <div class="small text-info fw-bold mb-1">Data &amp; Storage</div>
+            <div class="small text-secondary-cyber">SQLite3, Pandas, NumPy, Matplotlib, Seaborn</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ML Pipeline Explanation -->
+    <div class="cyber-card p-4 mb-4">
+      <h4 class="fw-bold mb-3"><i class="bi bi-cpu text-info me-2"></i>Machine Learning Pipeline &amp; Verified Metrics</h4>
+      <div class="row g-4 align-items-center">
+        <div class="col-lg-6">
+          <ol class="text-secondary-cyber small ps-3 mb-3">
+            <li class="mb-2"><strong>Dataset:</strong> Publicly available UCI SMS Spam Collection ({{ "{:,}".format(metrics.dataset.raw_rows) if metrics and metrics.dataset else "5,574" }} raw messages).</li>
+            <li class="mb-2"><strong>Cleaning:</strong> Removed missing/invalid rows and {{ metrics.dataset.duplicates_removed if metrics and metrics.dataset else "417" }} duplicates, leaving <strong>{{ "{:,}".format(metrics.dataset.clean_rows) if metrics and metrics.dataset else "5,157" }}</strong> unique SMS samples.</li>
+            <li class="mb-2"><strong>Preprocessing:</strong> Lowercasing and semantic token normalization (<code>urltoken</code>, <code>emailtoken</code>, <code>currencytoken</code>, <code>phonetoken</code>, <code>numtoken</code>) shared identically between training and inference.</li>
+            <li class="mb-2"><strong>Vectorization:</strong> <code>TfidfVectorizer</code> with unigrams &amp; bigrams (<code>ngram_range=(1,2)</code>), sublinear TF scaling, English stop-word removal, vocabulary size {{ "{:,}".format(metrics.vectorizer.vocabulary_size) if metrics and metrics.vectorizer else "—" }}.</li>
+            <li class="mb-2"><strong>Classifier:</strong> Balanced <code>LogisticRegression</code> (<code>C=4.0</code>, <code>class_weight="balanced"</code>) trained on an 80/20 stratified split and saved via Joblib.</li>
+            <li><strong>Explainability:</strong> Per-message feature contributions computed from TF-IDF value × learned Logistic Regression coefficient.</li>
+          </ol>
+
+          {% if metrics and metrics.metrics %}
+          <div class="row g-2">
+            <div class="col-6 col-sm-3"><div class="cyber-card-subtle p-2 text-center"><div class="small text-muted-cyber">Accuracy</div><div class="fw-bold font-mono text-info">{{ (metrics.metrics.accuracy * 100)|round(2) }}%</div></div></div>
+            <div class="col-6 col-sm-3"><div class="cyber-card-subtle p-2 text-center"><div class="small text-muted-cyber">Precision</div><div class="fw-bold font-mono text-success">{{ (metrics.metrics.precision * 100)|round(2) }}%</div></div></div>
+            <div class="col-6 col-sm-3"><div class="cyber-card-subtle p-2 text-center"><div class="small text-muted-cyber">Recall</div><div class="fw-bold font-mono text-warning">{{ (metrics.metrics.recall * 100)|round(2) }}%</div></div></div>
+            <div class="col-6 col-sm-3"><div class="cyber-card-subtle p-2 text-center"><div class="small text-muted-cyber">F1-Score</div><div class="fw-bold font-mono text-info">{{ (metrics.metrics.f1_score * 100)|round(2) }}%</div></div></div>
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="col-lg-6">
+          <img src="{{ url_for('static', filename='images/class_distribution.png') }}" alt="Dataset Class Distribution" class="eval-chart-img" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Security & Privacy -->
+    <div class="row g-4 mb-4">
+      <div class="col-lg-6">
+        <div class="cyber-card p-4 h-100">
+          <h4 class="fw-bold mb-3"><i class="bi bi-shield-lock text-info me-2"></i>Security &amp; Privacy Measures</h4>
+          <ul class="small text-secondary-cyber ps-3 mb-0">
+            <li class="mb-2">Strict server-side input validation (type, non-empty, 2,000-character limit, null-byte stripping).</li>
+            <li class="mb-2">Parameterized SQLite queries to prevent SQL injection.</li>
+            <li class="mb-2">XSS-safe DOM rendering (<code>textContent</code> / <code>createElement</code>) and HTTP security headers (CSP, X-Frame-Options, nosniff).</li>
+            <li class="mb-2">Detected URLs are defanged and inspected statically—never fetched or opened.</li>
+            <li class="mb-2">Automatic redaction of OTP codes, PINs, emails, and long numeric strings before SQLite storage.</li>
+            <li>CSV formula-injection neutralization on report exports.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="cyber-card p-4 h-100" style="border-color: rgba(245, 158, 11, 0.35);">
+          <h4 class="fw-bold mb-3 text-warning"><i class="bi bi-exclamation-triangle me-2"></i>Limitations &amp; Disclaimer</h4>
+          <ul class="small text-secondary-cyber ps-3 mb-0">
+            <li class="mb-2"><strong>Dataset Era &amp; Region:</strong> The UCI SMS Spam Collection originates primarily from older UK SMS traffic; newer regional phishing scams (e.g., UPI, modern KYC links) rely heavily on the rule-based risk layer.</li>
+            <li class="mb-2"><strong>Not a Guarantee:</strong> No ML classifier or heuristic rule set can guarantee a message is 100% safe or catch every zero-day social engineering attack.</li>
+            <li class="mb-2"><strong>Context Matters:</strong> Messages referencing OTPs, banks, or deliveries depend on whether you initiated the transaction.</li>
+            <li><strong>Educational &amp; Decision-Support Use:</strong> Always verify suspicious messages independently via official websites, apps, or phone numbers printed on your bank card.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — SentinelSMS{% endblock %}
+
+{% block content %}
+<section class="py-4 py-md-5">
+  <div class="container">
+    <!-- Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 fade-up">
+      <div>
+        <div class="section-eyebrow"><i class="bi bi-bar-chart-line"></i> Live Analytics</div>
+        <h1 class="fw-bold mb-1">Security &amp; Detection <span class="text-gradient">Dashboard</span></h1>
+        <p class="text-secondary-cyber mb-0">Real-time SQLite scan statistics paired with verified holdout ML model metrics.</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('detect') }}" class="btn btn-cyber-primary">
+          <i class="bi bi-plus-circle"></i> New Scan
+        </a>
+        <a href="{{ url_for('api_history_export_csv') }}" class="btn btn-cyber-outline">
+          <i class="bi bi-download"></i> Export CSV
+        </a>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="row g-3 mb-4 fade-up">
+      <div class="col-6 col-lg-3">
+        <div class="cyber-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <span class="small text-muted-cyber fw-semibold">Total Analyzed</span>
+            <span class="icon-box" style="width:36px;height:36px;font-size:1rem;"><i class="bi bi-envelope-check"></i></span>
+          </div>
+          <div class="kpi-value text-info">{{ stats.total }}</div>
+          <div class="small text-muted-cyber mt-1">Avg risk: <span class="font-mono text-dark fw-semibold">{{ stats.avg_risk_score }}/100</span></div>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <div class="cyber-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <span class="small text-muted-cyber fw-semibold">Safe Messages</span>
+            <span class="icon-box icon-box-green" style="width:36px;height:36px;font-size:1rem;"><i class="bi bi-shield-check"></i></span>
+          </div>
+          <div class="kpi-value text-success">{{ stats.safe }}</div>
+          <div class="small text-muted-cyber mt-1">
+            {% if stats.total > 0 %}{{ ((stats.safe / stats.total) * 100)|round(1) }}%{% else %}0%{% endif %} of scans
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <div class="cyber-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <span class="small text-muted-cyber fw-semibold">Potential Scam</span>
+            <span class="icon-box icon-box-amber" style="width:36px;height:36px;font-size:1rem;"><i class="bi bi-exclamation-triangle"></i></span>
+          </div>
+          <div class="kpi-value text-warning">{{ stats.potential_scam }}</div>
+          <div class="small text-muted-cyber mt-1">URLs flagged: <span class="font-mono text-warning">{{ stats.total_urls_flagged }}</span></div>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <div class="cyber-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <span class="small text-muted-cyber fw-semibold">Spam Messages</span>
+            <span class="icon-box icon-box-red" style="width:36px;height:36px;font-size:1rem;"><i class="bi bi-shield-x"></i></span>
+          </div>
+          <div class="kpi-value text-danger">{{ stats.spam }}</div>
+          <div class="small text-muted-cyber mt-1">Threat rate: <span class="font-mono text-danger">{{ stats.detection_rate }}%</span></div>
+        </div>
+      </div>
+    </div>
+
+    {% if stats.total == 0 %}
+    <div class="cyber-card p-4 mb-4 text-center">
+      <i class="bi bi-inbox fs-2 text-info mb-2 d-block"></i>
+      <h5 class="fw-bold mb-1">No Scans Recorded Yet</h5>
+      <p class="text-muted-cyber small mb-3">Analyze a few safe and suspicious SMS messages to populate the interactive dashboard charts.</p>
+      <a href="{{ url_for('detect') }}" class="btn btn-cyber-primary btn-sm">Analyze Your First Message</a>
+    </div>
+    {% endif %}
+
+    <!-- Interactive Charts Grid -->
+    <div class="row g-4 mb-4">
+      <div class="col-lg-5">
+        <div class="cyber-card p-4 h-100">
+          <h5 class="fw-bold mb-3"><i class="bi bi-pie-chart text-info me-2"></i>Classification Breakdown</h5>
+          <div class="chart-container"><canvas id="classificationChart"></canvas></div>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="cyber-card p-4 h-100">
+          <h5 class="fw-bold mb-3"><i class="bi bi-bar-chart text-info me-2"></i>Risk Level Distribution</h5>
+          <div class="chart-container"><canvas id="riskLevelChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+      <div class="col-lg-7">
+        <div class="cyber-card p-4 h-100">
+          <h5 class="fw-bold mb-3"><i class="bi bi-graph-up text-info me-2"></i>Recent Risk Score vs. ML Probability</h5>
+          <div class="chart-container"><canvas id="riskTrendChart"></canvas></div>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="cyber-card p-4 h-100">
+          <h5 class="fw-bold mb-3"><i class="bi bi-tags text-warning me-2"></i>Top Triggered Risk Categories</h5>
+          <div class="chart-container"><canvas id="topCategoriesChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Scans Table -->
+    {% if stats.recent_records %}
+    <div class="cyber-card p-4 mb-5">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0"><i class="bi bi-clock-history text-info me-2"></i>Latest Scans</h5>
+        <a href="{{ url_for('history') }}" class="btn btn-cyber-outline btn-sm">View All History</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-cyber align-middle">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Message Preview (Redacted)</th>
+              <th>Classification</th>
+              <th>ML Label</th>
+              <th>Risk Score</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for rec in stats.recent_records %}
+            <tr>
+              <td class="small font-mono text-muted-cyber text-nowrap">{{ rec.created_at }}</td>
+              <td class="small" style="max-width: 340px;">
+                <span class="text-truncate d-inline-block w-100">{{ rec.message_preview }}</span>
+              </td>
+              <td>
+                {% if rec.context_dependent %}
+                  <span class="status-badge badge-info">Context OTP</span>
+                {% elif rec.classification == 'Spam' %}
+                  <span class="status-badge badge-spam">Spam</span>
+                {% elif rec.classification == 'Potential Scam' %}
+                  <span class="status-badge badge-scam">Potential Scam</span>
+                {% else %}
+                  <span class="status-badge badge-safe">Safe</span>
+                {% endif %}
+              </td>
+              <td class="small font-mono">{{ rec.ml_label }} ({{ rec.ml_spam_prob }}%)</td>
+              <td>
+                <span class="font-mono fw-bold
+                  {% if rec.risk_score >= 65 %}text-danger
+                  {% elif rec.risk_score >= 35 %}text-warning
+                  {% else %}text-success{% endif %}">
+                  {{ rec.risk_score }}/100
+                </span>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Genuine ML Model Evaluation Section -->
+    {% if metrics and metrics.metrics %}
+    <div class="mb-3">
+      <div class="section-eyebrow"><i class="bi bi-cpu"></i> Trained Model Evaluation</div>
+      <h2 class="fw-bold mb-1">Holdout Test Set Performance</h2>
+      <p class="text-muted-cyber small">
+        Evaluated on {{ metrics.split.test_size }} unseen stratified SMS samples from the {{ metrics.dataset_source }}
+        (trained {{ metrics.trained_at_utc }}).
+      </p>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="cyber-card-subtle p-3 text-center">
+          <div class="small text-muted-cyber">Accuracy</div>
+          <div class="fs-4 fw-bold font-mono text-info">{{ (metrics.metrics.accuracy * 100)|round(2) }}%</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="cyber-card-subtle p-3 text-center">
+          <div class="small text-muted-cyber">Precision</div>
+          <div class="fs-4 fw-bold font-mono text-success">{{ (metrics.metrics.precision * 100)|round(2) }}%</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="cyber-card-subtle p-3 text-center">
+          <div class="small text-muted-cyber">Recall</div>
+          <div class="fs-4 fw-bold font-mono text-warning">{{ (metrics.metrics.recall * 100)|round(2) }}%</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="cyber-card-subtle p-3 text-center">
+          <div class="small text-muted-cyber">F1-Score</div>
+          <div class="fs-4 fw-bold font-mono text-info">{{ (metrics.metrics.f1_score * 100)|round(2) }}%</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="cyber-card-subtle p-3 text-center">
+          <div class="small text-muted-cyber">ROC-AUC</div>
+          <div class="fs-4 fw-bold font-mono text-primary">{{ "%.4f"|format(metrics.metrics.roc_auc) }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="cyber-card-subtle p-3 text-center">
+          <div class="small text-muted-cyber">5-Fold CV F1</div>
+          <div class="fs-4 fw-bold font-mono text-success">{{ (metrics.metrics.cv_f1_mean * 100)|round(1) }}%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6">
+        <div class="cyber-card p-3">
+          <img src="{{ url_for('static', filename='images/confusion_matrix.png') }}" alt="Confusion Matrix Heatmap" class="eval-chart-img" />
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="cyber-card p-3">
+          <img src="{{ url_for('static', filename='images/roc_curve.png') }}" alt="ROC Curve" class="eval-chart-img" />
+        </div>
+      </div>
+      <div class="col-12">
+        <div class="cyber-card p-3">
+          <img src="{{ url_for('static', filename='images/top_features.png') }}" alt="Top TF-IDF Features" class="eval-chart-img" />
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Embed JSON data safely for Chart.js -->
+<script id="dashboardData" type="application/json">{{ stats | tojson }}</script>
+{% endblock %}
+
+{% block scripts_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+{% endblock %}

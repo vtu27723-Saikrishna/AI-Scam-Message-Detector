@@ -1,0 +1,180 @@
+{
+  "model_name": "Logistic Regression + TF-IDF Vectorizer (Context-Aware)",
+  "trained_at_utc": "2027-01-01 19:59:43 UTC",
+  "dataset_source": "UCI SMS Spam Collection + Modern Transactional/Phishing SMS Corpus",
+  "dataset": {
+    "raw_rows": 5719,
+    "modern_rows_added": 145,
+    "invalid_removed": 0,
+    "duplicates_removed": 417,
+    "clean_rows": 5302,
+    "ham_count": 4615,
+    "spam_count": 687,
+    "spam_ratio_pct": 12.96
+  },
+  "split": {
+    "train_size": 4241,
+    "test_size": 1061,
+    "test_ratio_pct": 20,
+    "stratified": true,
+    "random_state": 42
+  },
+  "vectorizer": {
+    "type": "TfidfVectorizer",
+    "ngram_range": [
+      1,
+      2
+    ],
+    "max_features": 12000,
+    "vocabulary_size": 10037,
+    "sublinear_tf": true,
+    "stop_words": null
+  },
+  "classifier": {
+    "type": "LogisticRegression",
+    "C": 4.0,
+    "class_weight": "balanced",
+    "max_iter": 1000
+  },
+  "metrics": {
+    "accuracy": 0.9925,
+    "precision": 0.9778,
+    "recall": 0.9635,
+    "f1_score": 0.9706,
+    "roc_auc": 0.9932,
+    "false_positive_rate": 0.0032,
+    "cv_f1_mean": 0.9283,
+    "cv_f1_std": 0.0089
+  },
+  "confusion_matrix": {
+    "tn": 921,
+    "fp": 3,
+    "fn": 5,
+    "tp": 132,
+    "matrix": [
+      [
+        921,
+        3
+      ],
+      [
+        5,
+        132
+      ]
+    ]
+  },
+  "baseline_comparison": {
+    "name": "Baseline (UCI-only + English Stopwords)",
+    "accuracy": 0.9913,
+    "precision": 0.9685,
+    "recall": 0.9609,
+    "f1_score": 0.9647,
+    "roc_auc": 0.999,
+    "false_positive_rate": 0.0044,
+    "confusion_matrix": {
+      "tn": 900,
+      "fp": 4,
+      "fn": 5,
+      "tp": 123
+    }
+  },
+  "top_spam_features": [
+    {
+      "term": "phonetoken",
+      "weight": 11.645
+    },
+    {
+      "term": "urltoken",
+      "weight": 9.028
+    },
+    {
+      "term": "numtoken",
+      "weight": 7.122
+    },
+    {
+      "term": "to numtoken",
+      "weight": 6.286
+    },
+    {
+      "term": "currencytoken",
+      "weight": 6.067
+    },
+    {
+      "term": "txt",
+      "weight": 5.604
+    },
+    {
+      "term": "text",
+      "weight": 5.381
+    },
+    {
+      "term": "call phonetoken",
+      "weight": 5.356
+    },
+    {
+      "term": "free",
+      "weight": 4.941
+    },
+    {
+      "term": "call",
+      "weight": 4.801
+    },
+    {
+      "term": "reply",
+      "weight": 4.783
+    },
+    {
+      "term": "your",
+      "weight": 4.517
+    }
+  ],
+  "top_safe_features": [
+    {
+      "term": "my",
+      "weight": -3.327
+    },
+    {
+      "term": "me",
+      "weight": -2.664
+    },
+    {
+      "term": "that",
+      "weight": -2.464
+    },
+    {
+      "term": "ok",
+      "weight": -2.432
+    },
+    {
+      "term": "lt",
+      "weight": -2.245
+    },
+    {
+      "term": "gt",
+      "weight": -2.233
+    },
+    {
+      "term": "da",
+      "weight": -2.198
+    },
+    {
+      "term": "it",
+      "weight": -2.152
+    },
+    {
+      "term": "lt gt",
+      "weight": -2.028
+    },
+    {
+      "term": "was",
+      "weight": -1.956
+    },
+    {
+      "term": "when",
+      "weight": -1.917
+    },
+    {
+      "term": "going",
+      "weight": -1.814
+    }
+  ]
+}

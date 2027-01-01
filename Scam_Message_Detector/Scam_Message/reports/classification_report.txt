@@ -1,0 +1,41 @@
+SentinelSMS — Updated Model Evaluation Report
+====================================================
+Trained at     : 2027-01-01 19:59:43 UTC
+Dataset        : UCI SMS Spam Collection + Modern Transactional/Phishing SMS Corpus
+Clean Samples  : 5302 (Ham: 4615, Spam: 687)
+Duplicates Drop: 417
+Train / Test   : 4241 / 1061
+TF-IDF Vocab   : 10037 (stop_words=None)
+
+Holdout Test Metrics (Improved Model)
+----------------------------------------------------
+Accuracy       : 99.25%
+Precision      : 97.78%
+Recall         : 96.35%
+F1-Score       : 97.06%
+ROC-AUC        : 0.9932
+False Pos Rate : 0.32% (FP=3, TN=921)
+5-Fold CV F1   : 92.83% (+/- 0.89%)
+
+Baseline Comparison (UCI-only + English Stopwords)
+----------------------------------------------------
+Baseline Acc   : 99.13%
+Baseline Prec  : 96.85%
+Baseline Rec   : 96.09%
+Baseline F1    : 96.47%
+Baseline FPR   : 0.44%
+
+Confusion Matrix [rows=Actual (Safe, Spam), cols=Predicted (Safe, Spam)]
+TN=921  FP=3
+FN=5  TP=132
+
+Detailed Classification Report
+----------------------------------------------------
+              precision    recall  f1-score   support
+
+  Safe (Ham)     0.9946    0.9968    0.9957       924
+        Spam     0.9778    0.9635    0.9706       137
+
+    accuracy                         0.9925      1061
+   macro avg     0.9862    0.9801    0.9831      1061
+weighted avg     0.9924    0.9925    0.9924      1061

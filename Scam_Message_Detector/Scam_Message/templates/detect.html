@@ -1,0 +1,278 @@
+{% extends "base.html" %}
+{% block title %}Detect Scam SMS — SentinelSMS{% endblock %}
+
+{% block content %}
+<section class="py-4 py-md-5">
+  <div class="container">
+    <!-- Page Header -->
+    <div class="mb-4 fade-up">
+      <div class="section-eyebrow"><i class="bi bi-radar"></i> Real-Time Scanner</div>
+      <h1 class="fw-bold mb-2">Scam Message <span class="text-gradient">Detection &amp; Risk Analysis</span></h1>
+      <p class="text-secondary-cyber mb-0">
+        Paste an SMS below to inspect it with our trained Logistic Regression model and separate rule-based phishing risk engine.
+        Embedded links are analyzed statically and are <strong>never opened</strong>.
+      </p>
+    </div>
+
+    <!-- Input Card -->
+    <div class="cyber-card p-4 mb-4 fade-up">
+      <form id="analyzeForm" novalidate>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+          <label for="smsInput" class="form-label fw-semibold mb-0">
+            <i class="bi bi-chat-dots text-info me-1"></i> Enter SMS Message Text
+          </label>
+          <span id="charCount" class="font-mono small text-muted-cyber">0 / {{ max_message_length }}</span>
+        </div>
+
+        <textarea
+          id="smsInput"
+          class="form-control cyber-textarea mb-3"
+          maxlength="{{ max_message_length }}"
+          placeholder="Paste the SMS message you want to check (e.g., bank alert, lottery claim, delivery notification, or OTP message)..."
+          required></textarea>
+
+        <!-- Sample Messages -->
+        <div class="mb-3">
+          <div class="small text-muted-cyber mb-2">
+            <i class="bi bi-lightning-charge text-info me-1"></i> Quick-test sample messages:
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            {% for sample in samples %}
+              <button
+                type="button"
+                class="sample-chip"
+                data-sample-text="{{ sample.text }}">
+                <span class="badge rounded-pill
+                  {% if sample.badge == 'Safe' %}bg-success bg-opacity-25 text-success
+                  {% elif sample.badge == 'Context OTP' %}bg-info bg-opacity-25 text-info
+                  {% else %}bg-danger bg-opacity-25 text-danger{% endif %}">
+                  {{ sample.badge }}
+                </span>
+                <span>{{ sample.title }}</span>
+              </button>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Privacy Toggle & Action Buttons -->
+        <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 pt-3 border-top border-secondary border-opacity-25">
+          <div class="form-check form-switch mb-0">
+            <input class="form-check-input" type="checkbox" role="switch" id="saveHistoryToggle" checked />
+            <label class="form-check-label small text-secondary-cyber" for="saveHistoryToggle">
+              Save anonymized summary to SQLite history
+              <span class="text-muted-cyber">(automatically masks OTPs, PINs, emails &amp; long numbers)</span>
+            </label>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="button" id="clearInputBtn" class="btn btn-cyber-outline">
+              <i class="bi bi-x-circle"></i> Clear
+            </button>
+            <button type="submit" id="analyzeBtn" class="btn btn-cyber-primary px-4">
+              <i class="bi bi-shield-check"></i> Analyze Message
+            </button>
+          </div>
+        </div>
+
+        <div id="detectError" class="alert alert-danger d-none mt-3 mb-0 py-2 small" role="alert"></div>
+      </form>
+    </div>
+
+    <!-- Loading Scanner Animation -->
+    <div id="scannerLoader" class="scanner-box text-center mb-4 d-none" aria-live="polite">
+      <div class="scanner-line"></div>
+      <div class="scanner-ring"></div>
+      <h5 class="fw-bold text-info mb-1">Scanning Message Patterns...</h5>
+      <p class="small text-muted-cyber mb-0">
+        Running TF-IDF vectorization, Logistic Regression inference, keyword heuristics, and static URL checks.
+      </p>
+    </div>
+
+    <!-- Results Section -->
+    <div id="resultsSection" class="d-none fade-up">
+      <!-- Top Action Bar -->
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div class="small text-muted-cyber">
+          <i class="bi bi-database-check text-info me-1"></i>
+          <span id="savedStatusText">Analysis complete.</span>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" id="copyResultBtn" class="btn btn-cyber-outline btn-sm">
+            <i class="bi bi-clipboard"></i> Copy Results
+          </button>
+          <button type="button" id="downloadTxtBtn" class="btn btn-cyber-outline btn-sm">
+            <i class="bi bi-filetype-txt"></i> Download TXT
+          </button>
+          <button type="button" id="downloadCsvBtn" class="btn btn-cyber-outline btn-sm">
+            <i class="bi bi-filetype-csv"></i> Download CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Context-Dependent OTP Banner -->
+      <div id="otpNoticeBanner" class="cyber-card p-3 mb-4 d-none" style="border-color: rgba(0, 212, 255, 0.45); background: rgba(0, 212, 255, 0.08);">
+        <div class="d-flex align-items-start gap-3">
+          <i class="bi bi-key-fill fs-4 text-info mt-1"></i>
+          <div>
+            <div class="fw-bold text-info">Context-Dependent OTP Message Detected</div>
+            <p class="small text-secondary-cyber mb-0">
+              Not every OTP SMS is a scam. This text contains standard protective wording (e.g., <em>"do not share"</em>)
+              and no phishing link. Verify that <strong>you</strong> just requested this code, and never read or forward it to anyone.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overall Verdict & Risk Gauge -->
+      <div class="cyber-card p-4 mb-4">
+        <div class="row align-items-center g-4">
+          <div class="col-md-4 col-lg-3 text-center">
+            <div class="gauge-wrap">
+              <svg width="158" height="158" viewBox="0 0 158 158">
+                <circle class="gauge-bg" cx="79" cy="79" r="62"></circle>
+                <circle id="gaugeProgress" class="gauge-progress" cx="79" cy="79" r="62" stroke-dasharray="389.56" stroke-dashoffset="389.56"></circle>
+              </svg>
+              <div class="gauge-center">
+                <span id="gaugeScoreValue" class="gauge-score font-mono">0</span>
+                <span class="small text-muted-cyber">/ 100 Risk</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-8 col-lg-9">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+              <span id="verdictBadge" class="status-badge badge-safe">Likely Safe</span>
+              <span id="riskLevelBadge" class="status-badge badge-safe">Low Risk</span>
+            </div>
+            <h3 id="verdictHeadline" class="fw-bold mb-2">—</h3>
+            <p class="text-muted-cyber small mb-3">
+              The composite score fuses statistical ML spam probability (TF-IDF + Logistic Regression) with independent
+              rule-based phishing indicators. Both layers are shown separately below for transparency.
+            </p>
+            <div class="disclaimer-strip">
+              <i class="bi bi-exclamation-triangle-fill me-1"></i>
+              <strong>Advisory Only:</strong> AI predictions and rule scores cannot guarantee that a message is 100% safe.
+              Always verify unexpected requests through official channels.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Separated ML Prediction vs Rule-Based Indicators -->
+      <div class="row g-4 mb-4">
+        <!-- Layer 1: ML Model -->
+        <div class="col-lg-6">
+          <div class="cyber-card p-4 h-100">
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+              <div>
+                <div class="small text-info text-uppercase fw-bold letter-spacing">Layer 1 • Machine Learning</div>
+                <h5 class="fw-bold mb-0">Logistic Regression (TF-IDF)</h5>
+              </div>
+              <span id="mlLabelBadge" class="status-badge badge-safe">ML: Safe</span>
+            </div>
+
+            <div class="mb-3">
+              <div class="d-flex justify-content-between small mb-1">
+                <span class="text-secondary-cyber">Spam Probability</span>
+                <span id="mlSpamProbText" class="font-mono fw-bold text-danger">0%</span>
+              </div>
+              <div class="prob-bar-track">
+                <div id="mlSpamProbBar" class="prob-bar-fill bg-danger" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <div class="d-flex justify-content-between small mb-1">
+                <span class="text-secondary-cyber">Safe (Ham) Probability</span>
+                <span id="mlSafeProbText" class="font-mono fw-bold text-success">0%</span>
+              </div>
+              <div class="prob-bar-track">
+                <div id="mlSafeProbBar" class="prob-bar-fill bg-success" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <div class="cyber-card-subtle p-3">
+              <div class="small fw-semibold text-secondary-cyber mb-2">
+                <i class="bi bi-sliders2 text-info me-1"></i>Top Influential Model Terms in This SMS
+              </div>
+              <div id="mlTopTerms" class="d-flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Layer 2: Rule-Based Risk Indicators -->
+        <div class="col-lg-6">
+          <div class="cyber-card p-4 h-100">
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+              <div>
+                <div class="small text-warning text-uppercase fw-bold">Layer 2 • Rule-Based Heuristics</div>
+                <h5 class="fw-bold mb-0">Phishing &amp; Risk Indicators</h5>
+              </div>
+              <span id="ruleScoreValue" class="font-mono fw-bold text-warning">0 / 100</span>
+            </div>
+
+            <div class="prob-bar-track mb-3">
+              <div id="ruleScoreBar" class="prob-bar-fill bg-warning" style="width: 0%;"></div>
+            </div>
+
+            <div class="cyber-card-subtle p-3">
+              <div class="small fw-semibold text-secondary-cyber mb-2">
+                <i class="bi bi-flag text-warning me-1"></i>Triggered Indicator Categories
+              </div>
+              <div id="ruleCategoriesList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Highlighted Message & Suspicious Words -->
+      <div class="cyber-card p-4 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <h5 class="fw-bold mb-0">
+            <i class="bi bi-highlighter text-info me-2"></i>Highlighted Message Inspection
+          </h5>
+          <div class="d-flex flex-wrap gap-2 small">
+            <span><mark class="hl-token hl-urgency">Urgency</mark></span>
+            <span><mark class="hl-token hl-verification">Prize / Verify / URL</mark></span>
+            <span><mark class="hl-token hl-reward_lure">Reward / Bank / Lure</mark></span>
+          </div>
+        </div>
+
+        <div id="highlightedMessage" class="highlighted-box mb-3"></div>
+
+        <div class="small fw-semibold text-muted-cyber mb-2">Flagged Suspicious Words &amp; Phrases:</div>
+        <div id="suspiciousWordChips" class="d-flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Phishing URL Inspector -->
+      <div class="cyber-card p-4 mb-4">
+        <h5 class="fw-bold mb-3">
+          <i class="bi bi-link-45deg text-danger me-2"></i>Phishing Link Detector
+          <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 ms-2 small fw-normal">Never Auto-Opens Links</span>
+        </h5>
+        <div id="urlAnalysisBox"></div>
+      </div>
+
+      <!-- Explanations & Safety Recommendations -->
+      <div class="row g-4">
+        <div class="col-lg-6">
+          <div class="cyber-card p-4 h-100">
+            <h5 class="fw-bold mb-3">
+              <i class="bi bi-lightbulb text-warning me-2"></i>Why This Message Was Flagged
+            </h5>
+            <ul id="explanationsList" class="ps-3 mb-0 small"></ul>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="cyber-card p-4 h-100">
+            <h5 class="fw-bold mb-3">
+              <i class="bi bi-shield-check text-success me-2"></i>Smart Safety Recommendations
+            </h5>
+            <ul id="recommendationsList" class="list-unstyled mb-0 small"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
